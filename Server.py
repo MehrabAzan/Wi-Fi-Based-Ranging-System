@@ -53,7 +53,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == '/api/state':
-            self.reply(200, rangingState.snapshot())
+            self.reply(200, state.snapshot())
         elif self.path == '/':
             self.reply(200, Path(__file__).with_name('radar.html').read_bytes(), 'text/html; charset=utf-8')
         else:
@@ -69,7 +69,7 @@ class Handler(BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(size))
             if not isinstance(payload, dict):
                 raise ValueError('Expected JSON object')
-            rangingState.accept(payload.get('rssi'))
+            state.accept(payload.get('rssi'))
         except (ValueError, TypeError, TimeoutError) as exc:
             return self.reply(400, {'error': str(exc)})
         self.reply(200, {'ok':True})
